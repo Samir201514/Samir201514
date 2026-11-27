@@ -95,7 +95,7 @@
 
 <br/>
 
-\***\*Building Full-Stack Applications or Exploring AI/ML. Let's Turning Ideas into Real-World Solutions.\*\***<br/>
+**Building Full-Stack Applications or Exploring AI/ML. Let's Turning Ideas into Real-World Solutions.**<br/>
 **📧 [arafat.rahman3926@gmail.com](mailto:arafat.rahman3926@gmail.com)** &nbsp;·&nbsp; **💼 [LinkedIn](https://www.linkedin.com/in/your-handle)** &nbsp;·&nbsp; **🐙 [@Samir201514](https://github.com/Samir201514)**
 
 <br/>
