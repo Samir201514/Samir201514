@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <!--
   MD. ARAFAT RAHMAN SAMIR — CSE student at AIUB, Dhaka, Bangladesh.
   Full-Stack Software Engineer · Aspiring AI/ML Engineer · AI/ML · NestJS · Next.js · PostgreSQL · .NET
@@ -110,3 +111,21 @@
 <img width="100%" src="assets/footer.svg" alt="Learn. Build. Explain."/>
 
 </div>
+=======
+## Hi there 👋
+
+<!--
+**Samir201514/Samir201514** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+
+Here are some ideas to get you started:
+
+- 🔭 I’m currently working on ...
+- 🌱 I’m currently learning ...
+- 👯 I’m looking to collaborate on ...
+- 🤔 I’m looking for help with ...
+- 💬 Ask me about ...
+- 📫 How to reach me: ...
+- 😄 Pronouns: ...
+- ⚡ Fun fact: ...
+-->
+>>>>>>> 357ca604a77669ec224266e1c5db6f5e69f5ce03
