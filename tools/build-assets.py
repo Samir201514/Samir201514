@@ -34,14 +34,14 @@ WEBSITE = ''                       # no portfolio link supplied
 WEBSITE_LABEL = 'COMING SOON'
 
 # ── Brand tokens ──────────────────────────────────────────────────────────────
-BODY = '#0f120e'
-LINE, V, M, C, G, A = '#526b45', '#85ea2d', '#b6f27c', '#d9ffbf', '#57c84d', '#eaffd0'
+BODY = '#07150d'
+LINE, V, M, C, G, A = '#78936a', '#d6f380', '#e5ffa8', '#f0ffd7', '#b5eb78', '#eaffc9'
 TXT, MUT, DIM = '#efe9dc', '#b9b1a1', '#8c8576'
 
 
 def tc(col):
-    """Text-safe tint: deep violet is too dark for small text on the dark cards."""
-    return '#ff9a70' if col == V else col
+    """Use a lighter green for small text on dark cards."""
+    return M if col == V else col
 
 FONTS = {  # key: (family, weight, file)
     'd8': ('TZ Display', 800, 'Unbounded-ExtraBold.ttf'),
@@ -66,7 +66,11 @@ BASE_CSS = (
 
 COMMON_DEFS = f'''<linearGradient id="brand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{V}"/><stop offset="1" stop-color="{M}"/></linearGradient>
 <linearGradient id="hot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{M}"/><stop offset="1" stop-color="{V}"/></linearGradient>
-<linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1814"/><stop offset="1" stop-color="#0d0c0a"/></linearGradient>
+<linearGradient id="canvas" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07140d"/><stop offset=".52" stop-color="#10241a"/><stop offset="1" stop-color="#08130c"/></linearGradient>
+<radialGradient id="ambient"><stop offset="0" stop-color="{V}" stop-opacity=".24"/><stop offset=".48" stop-color="{G}" stop-opacity=".10"/><stop offset="1" stop-color="{V}" stop-opacity="0"/></radialGradient>
+<linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#243629" stop-opacity=".84"/><stop offset="1" stop-color="#0a140e" stop-opacity=".9"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4ffe8" stop-opacity=".13"/><stop offset=".12" stop-color="#f4ffe8" stop-opacity=".055"/><stop offset="1" stop-color="#f4ffe8" stop-opacity=".015"/></linearGradient>
+<linearGradient id="limeGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{V}" stop-opacity=".25"/><stop offset=".45" stop-color="{V}" stop-opacity=".12"/><stop offset="1" stop-color="{V}" stop-opacity=".06"/></linearGradient>
 <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f3e8"/><stop offset="1" stop-color="#d8cdb6"/></linearGradient>
 <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .05 0"/></filter>'''
@@ -133,7 +137,9 @@ def esc(s):
 
 def doc(w, h, body, css='', defs=''):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" fill="none">\n'
-            f'<style>{font_faces(body)}{BASE_CSS}{css}</style>\n<defs>{COMMON_DEFS}{defs}</defs>\n{body}\n</svg>\n')
+            f'<style>{font_faces(body)}{BASE_CSS}{css}</style>\n<defs>{COMMON_DEFS}{defs}</defs>\n'
+            f'<rect width="{w}" height="{h}" fill="url(#canvas)"/>\n'
+            f'<rect width="{w}" height="{h}" fill="url(#ambient)" opacity=".8"/>\n{body}\n</svg>\n')
 
 
 def write(name, content):
@@ -146,7 +152,10 @@ def write(name, content):
 def card(x, y, w, h, rx=22, delay=0.0, dur=8, fill='url(#card)'):
     """Glass card with a comet of light orbiting its border."""
     r = f'x="{x + .5}" y="{y + .5}" width="{w - 1}" height="{h - 1}" rx="{rx}"'
-    return (f'<rect {r} fill="{fill}" stroke="{LINE}"/>'
+    inner = f'x="{x + 1.5}" y="{y + 1.5}" width="{w - 3}" height="{h - 3}" rx="{max(0, rx - 1)}"'
+    return (f'<rect {r} fill="{fill}" stroke="#f4ffe8" stroke-opacity=".13"/>'
+            f'<rect {r} fill="url(#glass)"/>'
+            f'<rect {inner} fill="none" stroke="#f4ffe8" stroke-opacity=".12"/>'
             f'<rect {r} pathLength="1000" stroke="url(#brand)" stroke-width="2" stroke-linecap="round" '
             f'stroke-dasharray="70 930" style="animation:run {dur}s linear -{delay:.2f}s infinite"/>')
 
@@ -157,7 +166,7 @@ def hexmark(cx, cy, r, label='AR'):
     size = r * .6
     return (f'<circle cx="{cx}" cy="{cy}" r="{r * 1.38:.1f}" stroke="url(#brand)" stroke-width="1.2" stroke-dasharray="3 7" opacity=".7">'
             f'<animateTransform attributeName="transform" type="rotate" from="0 {cx} {cy}" to="360 {cx} {cy}" dur="14s" repeatCount="indefinite"/></circle>'
-            f'<polygon points="{pts}" fill="#15130f" stroke="url(#brand)" stroke-width="2"/>'
+            f'<polygon points="{pts}" fill="#101810" stroke="url(#brand)" stroke-width="2"/>'
             f'<text x="{cx}" y="{cy + cap_height("d8", size) / 2:.1f}" text-anchor="middle" class="d" font-size="{size:.1f}" font-weight="800" fill="url(#ink)">{label}</text>')
 
 
@@ -264,7 +273,7 @@ def hero():
     x = 600 - (sum(cw) + gap * (len(cw) - 1)) / 2
     chips = ''
     for i, ((t, col), w) in enumerate(zip(chips_src, cw)):
-        chips += (f'<g class="bob" style="animation-delay:-{i * .6:.1f}s"><rect x="{x:.1f}" y="478" width="{w:.1f}" height="36" rx="18" fill="#121110" fill-opacity=".85" stroke="{col}" stroke-opacity=".45"/>'
+        chips += (f'<g class="bob" style="animation-delay:-{i * .6:.1f}s"><rect x="{x:.1f}" y="478" width="{w:.1f}" height="36" rx="18" fill="#101710" fill-opacity=".9" stroke="{col}" stroke-opacity=".45"/>'
                   f'<circle cx="{x + 21:.1f}" cy="496" r="4" fill="{col}" class="pulse" style="animation-delay:-{i * .3:.1f}s"/>'
                   f'<text x="{x + 34:.1f}" y="500.5" class="m" font-size="12" font-weight="700" letter-spacing="2" fill="{TXT}">{t}</text></g>')
         x += w + gap
@@ -277,7 +286,8 @@ def hero():
     lw = measure(live, 'm4', 12, 3)
 
     body = f'''<g clip-path="url(#frame)">
-<rect width="{W}" height="{H}" fill="#0b0a08"/>
+<rect width="{W}" height="{H}" fill="url(#canvas)"/>
+<rect width="{W}" height="{H}" fill="url(#ambient)" opacity=".8"/>
 <ellipse class="a1" cx="260" cy="120" rx="420" ry="230" fill="url(#au1)"/>
 <ellipse class="a2" cx="980" cy="150" rx="420" ry="220" fill="url(#au2)"/>
 <ellipse class="a3" cx="620" cy="30" rx="320" ry="140" fill="url(#au3)"/>
@@ -335,7 +345,7 @@ def header(num, title, sub, idx):
 <rect x="{bx}" y="54.5" width="{1130 - bx}" height="1" fill="{LINE}"/>
 <g clip-path="url(#bc)"><rect class="sw" x="{bx - 100}" y="54" width="100" height="2" fill="url(#hb)" style="animation-delay:-{idx * .5}s"/></g>
 <circle cx="{bx}" cy="55" r="3" fill="{V}"/>
-<g transform="translate(1152 55)"><polygon points="0,-12 10.4,-6 10.4,6 0,12 -10.4,6 -10.4,-6" stroke="url(#brand)" stroke-width="1.5" fill="#15130f">
+<g transform="translate(1152 55)"><polygon points="0,-12 10.4,-6 10.4,6 0,12 -10.4,6 -10.4,-6" stroke="url(#brand)" stroke-width="1.5" fill="#101810">
 <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="8s" repeatCount="indefinite"/></polygon>
 <circle r="3" fill="{M}" class="pulse"/></g>'''
     return doc(W, H, body, css, defs)
@@ -357,18 +367,19 @@ def identity():
     body = card(0, 0, 740, H, 26, 0, 11)
     body += f'<text x="690" y="200" text-anchor="end" class="d" font-size="230" font-weight="800" fill="{V}" opacity=".08">“</text>'
     body += f'<text x="44" y="62" class="m" font-size="11.5" font-weight="700" letter-spacing="3.5" fill="{C}">◆ MANIFESTO</text>'
-    q = [('I want to understand', 'url(#ink)'), ('how models decide', 'url(#hot)'), ('and be able to explain why.', 'url(#ink)')]
+    q = [('I build full-stack', 'url(#ink)'), ('software that solves', 'url(#hot)'), ('real-world problems.', 'url(#ink)')]
     for k, (ln, fill) in enumerate(q):
         fit(ln, 'd8', 38, 0, 650, 'identity quote')
         body += f'<text x="44" y="{128 + k * 54}" class="d" font-size="38" font-weight="800" fill="{fill}">{esc(ln)}</text>'
     uw = measure(q[1][0], 'd8', 38)
     body += f'<rect class="ul" x="44" y="{128 + 54 + 14}" width="{uw:.0f}" height="4" rx="2" fill="url(#hot)" style="transform-origin:44px 0"/>'
-    bio = ['CSE student at AIUB and full-stack software engineer',
-           'focused on NestJS, Next.js, PostgreSQL, and .NET — exploring',
-           'AI/ML through explainable AI and computer vision.']
-    for k, ln in enumerate(bio):
-        fit(ln, 's4', 17, 0, 650, 'identity bio')
-        body += f'<text x="44" y="{276 + k * 27}" class="s" font-size="17" fill="{MUT}">{esc(ln)}</text>'
+    bio = [('CSE student at AIUB and ', 'Full-Stack Software Engineer'),
+           ('focused on NestJS, Next.js, PostgreSQL, and .NET — exploring', ''),
+           ('AI/ML through explainable AI and computer vision.', '')]
+    for k, (ln, highlight) in enumerate(bio):
+        fit(ln + highlight, 's4', 17, 0, 650, 'identity bio')
+        highlighted = f'<tspan fill="{V}" font-weight="600">{esc(highlight)}</tspan>' if highlight else ''
+        body += f'<text x="44" y="{276 + k * 27}" class="s" font-size="17" fill="{MUT}">{esc(ln)}{highlighted}</text>'
     body += f'<text x="44" y="{H - 40}" class="m" font-size="11.5" letter-spacing="3" fill="{MUT}">— {NAME} · AIUB · DHAKA</text>'
     for k in range(7):
         body += f'<rect class="eq" x="{640 + k * 9}" y="{H - 62}" width="5" height="26" rx="2" fill="url(#brand)" style="animation-delay:-{k * .23:.2f}s"/>'
@@ -402,13 +413,15 @@ def stats():
     body = ''
     for i, (icon, num, label, sub, col) in enumerate(STATS):
         x, y, w, h = i * 306, 10, 282, 260
-        fit(num, 'd8', 50, 0, w - 48, 'stats number')
+        number_width = fit(num, 'd8', 50, 0, w - 48, 'stats number')
         pts = ' '.join(f'{x + 24 + k * (w - 48) / 23:.1f},{y + 236 - random.uniform(0, 1) ** 1.6 * 18 - k * .6:.1f}' for k in range(24))
         body += f'''{card(x, y, w, h, 22, i * 1.7, 9)}
 {icon_tile(x + 22, y + 22, icon, col)}
 <circle cx="{x + w - 70}" cy="{y + 44}" r="3.5" fill="{col}" class="pulse"/>
 <text x="{x + w - 60}" y="{y + 48}" class="m" font-size="10.5" letter-spacing="2.5" fill="{MUT}">LIVE</text>
-<text x="{x + 24}" y="{y + 144}" class="d" font-size="50" font-weight="800" fill="url(#ink)">{esc(num)}</text>
+<rect x="{x + 16}" y="{y + 105}" width="{number_width + 24:.1f}" height="56" rx="14" fill="url(#limeGlass)" stroke="{V}" stroke-opacity=".62"/>
+<rect x="{x + 17}" y="{y + 106}" width="{number_width + 22:.1f}" height="54" rx="13" fill="url(#glass)" stroke="#f4ffe8" stroke-opacity=".13"/>
+<text x="{x + 24}" y="{y + 144}" class="d" font-size="50" font-weight="800" fill="{V}">{esc(num)}</text>
 <text x="{x + 24}" y="{y + 178}" class="s" font-size="18" font-weight="600" fill="{TXT}">{esc(label)}</text>
 <text x="{x + 24}" y="{y + 202}" class="m" font-size="10" letter-spacing="1.5" fill="{tc(col)}">{esc(sub)}</text>
 <polyline points="{pts}" stroke="{col}" stroke-width="1.8" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" class="sp" style="animation-delay:-{i * .7:.1f}s" opacity=".9"/>'''
@@ -461,7 +474,7 @@ def arsenal():
                  f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="2.4s" begin="-{k * .34:.2f}s" repeatCount="indefinite"/></circle>')
     for l in layers:
         for (px, py) in l:
-            body += (f'<circle cx="{px}" cy="{py}" r="8" fill="#15130f" stroke="{V}" stroke-width="1.5"/>'
+            body += (f'<circle cx="{px}" cy="{py}" r="8" fill="#101810" stroke="{V}" stroke-width="1.5"/>'
                      f'<circle cx="{px}" cy="{py}" r="3" fill="{M}"><animate attributeName="r" values="2;4.2;2" dur="{random.uniform(1.4, 2.6):.1f}s" repeatCount="indefinite"/></circle>')
 
     # B — DevSecOps: infinity CI/CD loop
@@ -493,7 +506,7 @@ def arsenal():
         bx, by = cx + rr * math.cos(math.radians(ang)), cy + rr * math.sin(math.radians(ang))
         body += (f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="4" fill="{M}" filter="url(#glow)" opacity="0">'
                  f'<animate attributeName="opacity" values="1;0" dur="4s" begin="{ang / 90:.2f}s" repeatCount="indefinite"/></circle>')
-    body += f'<path d="M{cx} {cy - 10}l8 3v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10v-6z" fill="#15130f" stroke="{G}" stroke-width="1.6"/>'
+    body += f'<path d="M{cx} {cy - 10}l8 3v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10v-6z" fill="#101810" stroke="{G}" stroke-width="1.6"/>'
     body += text_block(xs[0] + 30, gy + 166, '03 · VISION', 'Computer Vision',
                        ['Teaching machines to see —', 'explainable CV research.'], G, 326, 23)
     body += tags_line(xs[0] + 30, gy + 280, 'CV · XAI · RESEARCH')
@@ -501,7 +514,7 @@ def arsenal():
     # D — Full-stack & mobile: browser + phone with live code
     body += card(xs[1], gy, sw, 300, 24, 6.5, 10)
     bx0, by0 = xs[1] + 92, gy + 28
-    body += (f'<rect x="{bx0}" y="{by0}" width="140" height="100" rx="9" fill="#15130f" stroke="{LINE}" stroke-width="1.5"/>'
+    body += (f'<rect x="{bx0}" y="{by0}" width="140" height="100" rx="9" fill="#101810" stroke="{LINE}" stroke-width="1.5"/>'
              f'<path d="M{bx0} {by0 + 18}h140" stroke="{LINE}"/>'
              + ''.join(f'<circle cx="{bx0 + 11 + k * 9}" cy="{by0 + 9}" r="2.6" fill="{c}"/>' for k, c in enumerate([M, A, G])))
     for k, (wd, c) in enumerate(zip([72, 104, 56, 88, 44], [V, C, M, V, G])):
@@ -509,7 +522,7 @@ def arsenal():
         body += (f'<rect x="{bx0 + 12 + ind}" y="{by0 + 28 + k * 13}" width="{wd - ind}" height="6" rx="3" fill="{c}" opacity=".85">'
                  f'<animate attributeName="width" values="{wd - ind};0;{wd - ind};{wd - ind}" keyTimes="0;.15;.45;1" dur="4s" begin="{k * .3:.1f}s" repeatCount="indefinite"/></rect>')
     px0 = bx0 + 156
-    body += (f'<rect x="{px0}" y="{by0 - 2}" width="50" height="104" rx="11" fill="#15130f" stroke="{V}" stroke-width="1.5"/>'
+    body += (f'<rect x="{px0}" y="{by0 - 2}" width="50" height="104" rx="11" fill="#101810" stroke="{V}" stroke-width="1.5"/>'
              f'<rect x="{px0 + 18}" y="{by0 + 4}" width="14" height="4" rx="2" fill="{LINE}"/>')
     for k in range(3):
         body += (f'<rect x="{px0 + 8}" y="{by0 + 16 + k * 26}" width="34" height="20" rx="5" fill="{[C, M, V][k]}" opacity=".25">'
@@ -528,7 +541,7 @@ def arsenal():
     stages = ['DATA', 'MODEL', 'XAI', 'VISION']
     for k, x in enumerate(centers):
         col = [C, V, M, G][k]
-        body += (f'<circle cx="{x}" cy="{cyb}" r="22" fill="#15130f" stroke="{col}" stroke-width="1.8"/>'
+        body += (f'<circle cx="{x}" cy="{cyb}" r="22" fill="#101810" stroke="{col}" stroke-width="1.8"/>'
                  f'<circle cx="{x}" cy="{cyb}" r="7" fill="{col}"><animate attributeName="r" values="5;8;5" dur="2.4s" begin="{k * .3:.1f}s" repeatCount="indefinite"/></circle>'
                  f'<text x="{x}" y="{cyb + 42}" text-anchor="middle" class="m" font-size="9" font-weight="700" fill="{DIM}">{stages[k]}</text>')
     body += text_block(xs[2] + 30, gy + 166, '05 · AI/ML', 'AI/ML & Research',
@@ -612,8 +625,9 @@ def terminal():
     css = css.replace(f'{T:.2f}s infinite}}', f'{T:.2f}s -{D:.2f}s infinite}}').replace(f'{T:.2f}s linear infinite}}', f'{T:.2f}s linear -{D:.2f}s infinite}}')
     defs = f'<clipPath id="win"><rect width="{W}" height="{H}" rx="18"/></clipPath>'
     body = f'''<g clip-path="url(#win)">
-<rect width="{W}" height="{H}" fill="{BODY}"/>
-<rect width="{W}" height="48" fill="#171512"/><path d="M0 48.5H{W}" stroke="{LINE}"/>
+<rect width="{W}" height="{H}" fill="url(#canvas)"/>
+<rect width="{W}" height="{H}" fill="url(#ambient)" opacity=".8"/>
+<rect width="{W}" height="48" fill="#17261b" fill-opacity=".85"/><path d="M0 48.5H{W}" stroke="#f4ffe8" stroke-opacity=".14"/>
 <circle cx="28" cy="24" r="6.5" fill="#ff5f57"/><circle cx="50" cy="24" r="6.5" fill="#febc2e"/><circle cx="72" cy="24" r="6.5" fill="#28c840"/>
 <text x="600" y="29" text-anchor="middle" class="m" font-size="13" fill="{MUT}">arafat@aiub: ~ — zsh — 120×32</text>
 <circle cx="1110" cy="24" r="4" fill="{M}" class="pulse"/><text x="1122" y="28.5" class="m" font-size="11" letter-spacing="2" fill="{MUT}">LIVE</text>
@@ -649,7 +663,7 @@ def marquee():
         copy_w = x
         for off in (0, copy_w):
             for px, it, w in reps:
-                pills += (f'<rect x="{px + off:.1f}" y="{y}" width="{w:.1f}" height="36" rx="18" fill="#161411" stroke="{col}" stroke-opacity=".28"/>'
+                pills += (f'<rect x="{px + off:.1f}" y="{y}" width="{w:.1f}" height="36" rx="18" fill="#15241a" fill-opacity=".78" stroke="#f4ffe8" stroke-opacity=".12"/>'
                           f'<circle cx="{px + off + 18:.1f}" cy="{y + 18}" r="3.5" fill="{col}"/>'
                           f'<text x="{px + off + 30:.1f}" y="{y + 22.5}" class="m" font-size="13" fill="{TXT}">{esc(it)}</text>')
         dur = copy_w / 38
@@ -661,9 +675,10 @@ def marquee():
         f'<text x="48" y="{TOP + i * RH + 22}" class="m" font-size="11" font-weight="700" letter-spacing="2.5" fill="{tc(col)}">{esc(label)}</text>'
         for i, (label, col, _) in enumerate(STACK))
     defs = (f'<clipPath id="mq"><rect width="{W}" height="{H}" rx="22"/></clipPath>'
-            '<linearGradient id="fadeL" x1="0" x2="1"><stop offset=".7" stop-color="#121110"/><stop offset="1" stop-color="#121110" stop-opacity="0"/></linearGradient>'
-            '<linearGradient id="fadeR" x1="0" x2="1"><stop offset="0" stop-color="#121110" stop-opacity="0"/><stop offset="1" stop-color="#121110"/></linearGradient>')
-    body = f'''<g clip-path="url(#mq)"><rect width="{W}" height="{H}" fill="#121110"/>
+            f'<linearGradient id="fadeL" x1="0" x2="1"><stop offset=".7" stop-color="{BODY}"/><stop offset="1" stop-color="{BODY}" stop-opacity="0"/></linearGradient>'
+            f'<linearGradient id="fadeR" x1="0" x2="1"><stop offset="0" stop-color="{BODY}" stop-opacity="0"/><stop offset="1" stop-color="{BODY}"/></linearGradient>')
+    body = f'''<g clip-path="url(#mq)"><rect width="{W}" height="{H}" fill="url(#canvas)"/>
+<rect width="{W}" height="{H}" fill="url(#ambient)" opacity=".8"/>
 {rows}
 <rect width="340" height="{H}" fill="url(#fadeL)"/><rect x="{W - 160}" width="160" height="{H}" fill="url(#fadeR)"/>
 {labels}</g>
@@ -744,7 +759,8 @@ def footer():
            '@keyframes wv{from{transform:translateX(0)}to{transform:translateX(-1200px)}}')
     defs = (f'<clipPath id="ft"><rect width="{W}" height="{H}" rx="28"/></clipPath>'
             f'<radialGradient id="fg" cx=".5" cy="1"><stop offset="0" stop-color="{V}" stop-opacity=".45"/><stop offset="1" stop-color="{V}" stop-opacity="0"/></radialGradient>')
-    body = f'''<g clip-path="url(#ft)"><rect width="{W}" height="{H}" fill="#0b0a08"/>
+    body = f'''<g clip-path="url(#ft)"><rect width="{W}" height="{H}" fill="url(#canvas)"/>
+<rect width="{W}" height="{H}" fill="url(#ambient)" opacity=".8"/>
 <ellipse cx="600" cy="{H}" rx="700" ry="260" fill="url(#fg)"/>
 <path class="w1" d="{wave(14, 600, 290, 0)}" fill="{V}" opacity=".22"/>
 <path class="w2" d="{wave(18, 400, 305, 1)}" fill="{M}" opacity=".14"/>
@@ -792,8 +808,8 @@ def readme():
 
 <br/><br/>
 
-<a href="https://github.com/{USERNAME}?tab=followers"><img src="https://img.shields.io/github/followers/{USERNAME}?style=for-the-badge&logo=github&logoColor=white&color=85ea2d&labelColor=0f120e&label=FOLLOWERS" alt="GitHub followers"/></a>
-<img src="https://komarev.com/ghpvc/?username={USERNAME}&style=for-the-badge&color=b6f27c&labelColor=0f120e&label=PROFILE+VIEWS" alt="Profile views"/>
+<a href="https://github.com/{USERNAME}?tab=followers"><img src="https://img.shields.io/github/followers/{USERNAME}?style=for-the-badge&logo=github&logoColor=white&color=d6f380&labelColor=09110c&label=FOLLOWERS" alt="GitHub followers"/></a>
+<img src="https://komarev.com/ghpvc/?username={USERNAME}&style=for-the-badge&color=d6f380&labelColor=09110c&label=PROFILE+VIEWS" alt="Profile views"/>
 
 </div>
 
@@ -830,7 +846,7 @@ def readme():
 <p>BACKEND · API</p>
 <img height="48" src="https://skillicons.dev/icons?i=nodejs,express,nestjs" alt="Node.js, Express.js, NestJS"/>
 <img height="48" src="https://cdn.simpleicons.org/swagger" alt="Swagger"/>
-<img height="48" src="https://cdn.simpleicons.org/jsonwebtokens/85ea2d" alt="JWT authentication"/>
+<img height="48" src="https://cdn.simpleicons.org/jsonwebtokens/d6f380" alt="JWT authentication"/>
 <img height="48" src="https://skillicons.dev/icons?i=postman" alt="Postman"/>
 <p>DATABASES</p>
 <img height="48" src="https://skillicons.dev/icons?i=postgres" alt="PostgreSQL"/>
@@ -905,8 +921,8 @@ jobs:
         with:
           github_user_name: {USERNAME}
           outputs: |
-            dist/snake-dark.svg?palette=github-dark&color_snake=#b6f27c&color_dots=#0f120e,#526b45,#57c84d,#85ea2d,#eaffd0
-            dist/snake-light.svg?color_snake=#57c84d&color_dots=#f7fff0,#eaffd0,#b6f27c,#85ea2d,#57c84d
+            dist/snake-dark.svg?palette=github-dark&color_snake=#d6f380&color_dots=#09110c,#40563a,#80b64c,#d6f380,#f0ffd7
+            dist/snake-light.svg?color_snake=#d6f380&color_dots=#f7fff0,#f0ffd7,#e5ffa8,#d6f380,#b5eb78
 
       - name: Push snake output to "output" branch
         uses: crazy-max/ghaction-github-pages@v4

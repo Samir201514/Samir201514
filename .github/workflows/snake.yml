@@ -19,8 +19,8 @@ jobs:
         with:
           github_user_name: Samir201514
           outputs: |
-            dist/snake-dark.svg?palette=github-dark&color_snake=#b6f27c&color_dots=#0f120e,#526b45,#57c84d,#85ea2d,#eaffd0
-            dist/snake-light.svg?color_snake=#57c84d&color_dots=#f7fff0,#eaffd0,#b6f27c,#85ea2d,#57c84d
+            dist/snake-dark.svg?palette=github-dark&color_snake=#d6f380&color_dots=#09110c,#40563a,#80b64c,#d6f380,#f0ffd7
+            dist/snake-light.svg?color_snake=#d6f380&color_dots=#f7fff0,#f0ffd7,#e5ffa8,#d6f380,#b5eb78
 
       - name: Push snake output to "output" branch
         uses: crazy-max/ghaction-github-pages@v4
